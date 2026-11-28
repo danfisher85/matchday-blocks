@@ -4,7 +4,7 @@
  *
  * @package Matchday_Blocks
  * @since   1.0.0
- * @version 1.1.2
+ * @version 1.1.4
  *
  * @var array $attributes Block attributes.
  * @var string $content Block content.
@@ -20,15 +20,18 @@ if ( ! defined( 'ABSPATH' ) ) {
 	$limit = isset( $attributes['limit'] ) ? intval( $attributes['limit'] ) : 4;
 
 	$tournament_data_handler = \Matchday_Blocks\API\Tournament_Data::get_instance();
-	$tournament_data          = $tournament_data_handler->get_tournament_data();
+	$tournament_data         = $tournament_data_handler->get_tournament_data();
+
+	// Get manager instance for helper methods.
+	$manager = \Matchday_Blocks\Blocks\Blocks_Manager::get_instance();
 
 	if ( is_wp_error( $tournament_data ) ) {
-		echo '<div class="matchday-error"><p>' . esc_html( $tournament_data->get_error_message() ) . '</p></div>';
+		$manager->render_message( $tournament_data->get_error_message() );
 		return;
 	}
 
 	if ( empty( $tournament_data['participants'] ) || empty( $tournament_data['groupMatches'] ) ) {
-		echo '<div class="matchday-error"><p>' . esc_html__( 'Tournament data is incomplete or invalid.', 'matchday-blocks' ) . '</p></div>';
+		$manager->render_message( __( 'Tournament data is incomplete or invalid.', 'matchday-blocks' ) );
 		return;
 	}
 
@@ -38,22 +41,25 @@ if ( ! defined( 'ABSPATH' ) ) {
 
 	$finished_matches = array();
 	foreach ( $tournament_data['groupMatches'] as $match ) {
-		$score1 = isset( $match['score1'] ) ? $match['score1'] : '';
-		$score2 = isset( $match['score2'] ) ? $match['score2'] : '';
-		$has_result = ! empty( $score1 ) || ! empty( $score2 ) || $score1 === '0' || $score2 === '0';
+		$score1     = isset( $match['score1'] ) ? $match['score1'] : '';
+		$score2     = isset( $match['score2'] ) ? $match['score2'] : '';
+		$has_result = ! empty( $score1 ) || ! empty( $score2 ) || '0' === $score1 || '0' === $score2;
 
 		if ( $has_result ) {
 			$finished_matches[] = $match;
 		}
 	}
 
-	usort( $finished_matches, function ( $a, $b ) {
-		return strcmp( $b['dateAndTime'], $a['dateAndTime'] );
-	} );
+	usort(
+		$finished_matches,
+		function ( $a, $b ) {
+			return strcmp( $b['dateAndTime'], $a['dateAndTime'] );
+		}
+	);
 
 	$finished_matches = array_slice( $finished_matches, 0, $limit );
 
-	echo '<div class="matchday-latest-matches">';
+	echo '<div ' . wp_kses_data( get_block_wrapper_attributes( array( 'class' => 'matchday-latest-matches' ) ) ) . '>';
 
 	foreach ( $finished_matches as $match ) {
 		if ( ! isset( $match['homeParticipant'] ) || ! isset( $match['awayParticipant'] ) ) {

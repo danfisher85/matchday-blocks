@@ -6,7 +6,7 @@
  *
  * @package   Matchday_Blocks
  * @since     1.0.0
- * @version   1.1.0
+ * @version   1.1.4
  */
 
 namespace Matchday_Blocks\Admin;
@@ -155,9 +155,9 @@ class Settings {
 				'ajaxUrl' => admin_url( 'admin-ajax.php' ),
 				'nonce'   => wp_create_nonce( 'matchday_blocks_clear_cache' ),
 				'i18n'    => array(
-					'clearing'    => __( 'Clearing cache...', 'matchday-blocks' ),
-					'cleared'     => __( 'Cache cleared successfully!', 'matchday-blocks' ),
-					'error'       => __( 'Error clearing cache. Please try again.', 'matchday-blocks' ),
+					'clearing'     => __( 'Clearing cache...', 'matchday-blocks' ),
+					'cleared'      => __( 'Cache cleared successfully!', 'matchday-blocks' ),
+					'error'        => __( 'Error clearing cache. Please try again.', 'matchday-blocks' ),
 					'confirmClear' => __( 'Are you sure you want to clear the cache?', 'matchday-blocks' ),
 				),
 			)
@@ -198,7 +198,7 @@ class Settings {
 			self::OPTION_TOURNAMENT_ID,
 			array(
 				'type'              => 'string',
-				'sanitize_callback' => 'sanitize_text_field',
+				'sanitize_callback' => array( $this, 'sanitize_tournament_id' ),
 				'default'           => '',
 			)
 		);
@@ -272,7 +272,7 @@ class Settings {
 			placeholder="<?php esc_attr_e( 'Enter tournament ID', 'matchday-blocks' ); ?>"
 		/>
 		<p class="description">
-			<?php esc_html_e( 'The tournament ID from MeinTurnierplan (e.g., 12345)', 'matchday-blocks' ); ?>
+			<?php esc_html_e( 'The tournament ID from MeinTurnierplan (e.g., 1gf2qmrm0u). Find it on your tournament page under "Share on…" → "Tournament ID – Copy ID".', 'matchday-blocks' ); ?>
 		</p>
 		<?php
 	}
@@ -301,6 +301,38 @@ class Settings {
 			<?php esc_html_e( 'How long to cache tournament data before fetching fresh data (1-168 hours)', 'matchday-blocks' ); ?>
 		</p>
 		<?php
+	}
+
+	/**
+	 * Sanitize the tournament ID
+	 *
+	 * Tournament IDs contain letters and digits (e.g. "1gf2qmrm0u", or
+	 * "1760346940" for older tournaments). Anything else, such as a pasted
+	 * URL, is rejected and the previous value is kept. This also keeps the ID
+	 * safe to put into the API URL unencoded.
+	 *
+	 * @since 1.1.4
+	 * @param mixed $value Input value.
+	 * @return string Sanitized tournament ID.
+	 */
+	public function sanitize_tournament_id( $value ) {
+		$value = trim( sanitize_text_field( (string) $value ) );
+
+		if ( '' === $value || preg_match( '/^[A-Za-z0-9_-]+$/', $value ) ) {
+			return $value;
+		}
+
+		// Only available on admin screens (not, for example, in WP-CLI).
+		if ( function_exists( 'add_settings_error' ) ) {
+			add_settings_error(
+				'matchday_blocks_messages',
+				'matchday_blocks_invalid_tournament_id',
+				__( 'The Tournament ID may only contain letters and digits, for example 1gf2qmrm0u. On MeinTurnierplan, open your tournament, click "Share on…" and use "Tournament ID – Copy ID". The previous value was kept.', 'matchday-blocks' ),
+				'error'
+			);
+		}
+
+		return (string) get_option( self::OPTION_TOURNAMENT_ID, '' );
 	}
 
 	/**
@@ -363,26 +395,33 @@ class Settings {
 	}
 
 	/**
-	 * Handle settings update actions
+	 * Show a confirmation after the settings were saved
 	 *
-	 * Clears cache when settings are saved.
+	 * The cache is not cleared here: this runs on every load of the
+	 * `settings-updated` URL, including page refreshes. Changing the
+	 * tournament ID clears the cache through its `update_option_` hook.
 	 *
-	 * @since 1.0.0
+	 * @since   1.0.0
+	 * @version 1.1.4
 	 * @return void
 	 */
 	private function maybe_handle_settings_update() {
 		// phpcs:ignore WordPress.Security.NonceVerification.Recommended
-		if ( isset( $_GET['settings-updated'] ) ) {
-			// Clear cached tournament data and locally stored logo files.
-			\Matchday_Blocks\API\Tournament_Data::get_instance()->clear_cache();
-
-			add_settings_error(
-				'matchday_blocks_messages',
-				'matchday_blocks_message',
-				__( 'Settings saved. Tournament data cache has been cleared.', 'matchday-blocks' ),
-				'success'
-			);
+		if ( ! isset( $_GET['settings-updated'] ) ) {
+			return;
 		}
+
+		// Don't report success when a value was rejected.
+		if ( get_settings_errors( 'matchday_blocks_messages' ) ) {
+			return;
+		}
+
+		add_settings_error(
+			'matchday_blocks_messages',
+			'matchday_blocks_message',
+			__( 'Settings saved.', 'matchday-blocks' ),
+			'success'
+		);
 	}
 
 	/**
@@ -421,17 +460,39 @@ class Settings {
 	/**
 	 * Render cache status message
 	 *
-	 * @since 1.0.0
+	 * @since   1.0.0
+	 * @version 1.1.4
 	 * @return void
 	 */
 	private function render_cache_status() {
 		$cached_data = get_transient( self::TRANSIENT_KEY );
+		$last_error  = \Matchday_Blocks\API\Tournament_Data::get_instance()->get_last_error();
+
+		if ( false !== $last_error ) {
+			echo '<p class="matchday-blocks-status-error">' . esc_html(
+				sprintf(
+					/* translators: %s: Error message */
+					__( 'The last attempt to fetch tournament data failed: %s', 'matchday-blocks' ),
+					$last_error
+				)
+			) . '</p>';
+		}
 
 		if ( $cached_data ) {
 			echo '<p class="matchday-blocks-status-success">✓ ' . esc_html__(
 				'Tournament data is cached and ready to use.',
 				'matchday-blocks'
 			) . '</p>';
+		} else {
+			echo '<p class="matchday-blocks-status-warning">⚠ ' . esc_html__(
+				'Tournament data is not cached. It will be fetched on the first request.',
+				'matchday-blocks'
+			) . '</p>';
+		}
+
+		// Also offer the button after a failed fetch, so the admin can retry
+		// without waiting for the remembered error to expire.
+		if ( $cached_data || false !== $last_error ) {
 			echo '<p>';
 			?>
 			<button type="button" id="matchday-clear-cache-btn" class="button button-secondary">
@@ -440,11 +501,6 @@ class Settings {
 			<span id="matchday-cache-message"></span>
 			<?php
 			echo '</p>';
-		} else {
-			echo '<p class="matchday-blocks-status-warning">⚠ ' . esc_html__(
-				'Tournament data is not cached. It will be fetched on the first request.',
-				'matchday-blocks'
-			) . '</p>';
 		}
 	}
 
