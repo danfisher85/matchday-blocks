@@ -1,6 +1,12 @@
 @import "./theme.css";
-@import "tailwindcss";
+@import "tailwindcss" source(none);
 @import "./base.css";
+
+/* Only scan the files that contain markup for class names. Scanning the whole
+   project would let dev files (workflows, lock files, tests) add utilities to
+   the shipped CSS. */
+@source "../../../src";
+@source "../../../includes";
 
 /* Block Components */
 @import "./components/standings.css";

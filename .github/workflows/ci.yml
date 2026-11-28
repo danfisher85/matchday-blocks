@@ -1,0 +1,106 @@
+name: CI
+
+on:
+  push:
+    branches: ['**']
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  php-syntax:
+    name: PHP ${{ matrix.php }} syntax
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        php: ['7.4', '8.0', '8.1', '8.2', '8.3', '8.4']
+    steps:
+      - uses: actions/checkout@v7
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: ${{ matrix.php }}
+          coverage: none
+          tools: none
+      - name: Lint every PHP file
+        run: |
+          set -euo pipefail
+          find . -type f -name '*.php' \
+            -not -path './vendor/*' -not -path './node_modules/*' -not -path './svn/*' -not -path './dist/*' -print0 \
+            | xargs -0 -n1 -P4 php -l > /dev/null
+
+  phpcs:
+    name: Coding standards (PHPCS + PHPCompatibility)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.3'
+          coverage: none
+          tools: composer
+      - uses: ramsey/composer-install@v3
+      - name: Run PHPCS
+        run: vendor/bin/phpcs --report=full --report-summary
+
+  phpunit:
+    name: PHPUnit on PHP ${{ matrix.php }}
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        php: ['7.4', '8.1', '8.3', '8.4']
+    steps:
+      - uses: actions/checkout@v7
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: ${{ matrix.php }}
+          coverage: none
+          tools: composer
+      - uses: ramsey/composer-install@v3
+      - name: Run unit tests
+        run: vendor/bin/phpunit
+
+  build:
+    name: JavaScript syntax + build is up to date
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: '22'
+          cache: npm
+      - run: npm ci
+      - name: Syntax-check every admin script
+        run: npm run lint:js
+      - name: Build blocks and CSS
+        run: npm run build
+      # build/ and assets/css/blocks.css are committed because they ship to
+      # WordPress.org. Fail if they no longer match src/ and assets/css/src/.
+      - name: Check that the committed build matches the sources
+        run: |
+          CHANGES=$(git status --porcelain -- build assets/css/blocks.css)
+          if [ -n "$CHANGES" ]; then
+            echo "$CHANGES"
+            git diff --stat -- build assets/css/blocks.css
+            echo "::error::build/ or assets/css/blocks.css is out of date. Run 'npm run build' and commit the result."
+            exit 1
+          fi
+
+  plugin-check:
+    name: WordPress Plugin Check
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      # Check the release (the files that ship to WordPress.org), not the
+      # repository checkout: dev files are excluded via .distignore, exactly as
+      # the deploy workflow does. dist/ is used because build/ holds the blocks.
+      - name: Build the release directory
+        run: |
+          mkdir -p dist/matchday-blocks
+          rsync -a --exclude-from=.distignore ./ dist/matchday-blocks/
+          find dist/matchday-blocks -type f | sort
+      - uses: WordPress/plugin-check-action@v1
+        with:
+          build-dir: dist/matchday-blocks

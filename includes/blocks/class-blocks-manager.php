@@ -175,8 +175,8 @@ class Blocks_Manager {
 		if ( is_array( $rank_table ) ) {
 			foreach ( $rank_table as $entry ) {
 				if ( isset( $entry['rank'] ) && isset( $entry['participant'] ) ) {
-					$rank = intval( $entry['rank'] );
-					$team_id = $entry['participant'];
+					$rank               = intval( $entry['rank'] );
+					$team_id            = $entry['participant'];
 					$standings[ $rank ] = $team_id;
 				}
 			}
@@ -219,8 +219,8 @@ class Blocks_Manager {
 		echo '<div class="matchday-match-schedule__date-heading">';
 		echo '<h4 class="matchday-match-schedule__date-title">' . esc_html( $date_heading ) . '</h4>';
 		// if ( null !== $round ) {
-		// 	/* translators: %d: round number */
-		// 	echo '<span class="matchday-match-schedule__date-round">' . esc_html( sprintf( __( 'Round %d', 'matchday-blocks' ), $round ) ) . '</span>';
+		//  /* translators: %d: round number */
+		//  echo '<span class="matchday-match-schedule__date-round">' . esc_html( sprintf( __( 'Round %d', 'matchday-blocks' ), $round ) ) . '</span>';
 		// }
 		echo '</div>';
 		echo '<div class="matchday-match-schedule__table-wrapper">';
@@ -238,8 +238,8 @@ class Blocks_Manager {
 			$stage        = isset( $match['_stage'] ) ? $match['_stage'] : 'group';
 			$group_name   = '';
 
-			if ( $stage === 'group' && isset( $match['groupId'] ) ) {
-				$group_id = $match['groupId'];
+			if ( 'group' === $stage && isset( $match['groupId'] ) ) {
+				$group_id   = $match['groupId'];
 				$group_name = isset( $groups[ $group_id ] ) ? $groups[ $group_id ] : '';
 			}
 
@@ -264,13 +264,13 @@ class Blocks_Manager {
 			$team1_logo = isset( $team1['logo']['lx95w'] ) ? $team1['logo']['lx95w'] : '';
 			$team2_logo = isset( $team2['logo']['lx95w'] ) ? $team2['logo']['lx95w'] : '';
 
-			$has_result = ! empty( $score1 ) || ! empty( $score2 ) || $score1 === '0' || $score2 === '0';
+			$has_result = ! empty( $score1 ) || ! empty( $score2 ) || '0' === $score1 || '0' === $score2;
 
 			// Get match title and source descriptions for final matches.
-			$match_title = '';
+			$match_title  = '';
 			$team1_source = '';
 			$team2_source = '';
-			if ( $stage === 'final' && isset( $match['modeMapping'] ) ) {
+			if ( 'final' === $stage && isset( $match['modeMapping'] ) ) {
 				$match_title = $this->get_final_match_title( $match['modeMapping'] );
 				if ( isset( $match['sourceTeam1'] ) ) {
 					$team1_source = $this->get_team_source_description( $match['sourceTeam1'], $groups );
@@ -404,8 +404,8 @@ class Blocks_Manager {
 
 		if ( 'group' === $type && isset( $source_team['group'] ) && isset( $source_team['rank'] ) ) {
 			$group_index = $source_team['group'];
-			$rank = $source_team['rank'];
-			$group_name = isset( $groups[ $group_index ] ) ? $groups[ $group_index ] : ( $group_index + 1 );
+			$rank        = $source_team['rank'];
+			$group_name  = isset( $groups[ $group_index ] ) ? $groups[ $group_index ] : ( $group_index + 1 );
 
 			$rank_labels = array(
 				1 => __( '1st', 'matchday-blocks' ),
@@ -421,7 +421,7 @@ class Blocks_Manager {
 		} elseif ( 'knockout' === $type && isset( $source_team['round'] ) && isset( $source_team['match'] ) && isset( $source_team['rank'] ) ) {
 			$round = $source_team['round'];
 			$match = $source_team['match'];
-			$rank = $source_team['rank'];
+			$rank  = $source_team['rank'];
 
 			$match_name = '';
 			if ( 2 === $round ) {
@@ -433,7 +433,7 @@ class Blocks_Manager {
 					3 => __( '3rd Quarterfinal', 'matchday-blocks' ),
 					4 => __( '4th Quarterfinal', 'matchday-blocks' ),
 				);
-				$match_name = isset( $quarterfinal_labels[ $match ] ) ? $quarterfinal_labels[ $match ] : '';
+				$match_name          = isset( $quarterfinal_labels[ $match ] ) ? $quarterfinal_labels[ $match ] : '';
 			}
 
 			if ( ! empty( $match_name ) ) {

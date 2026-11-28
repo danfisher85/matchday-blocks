@@ -466,8 +466,8 @@ class Tournament_Data {
 	 * @return array Modified schedules.
 	 */
 	public function add_cron_schedule( array $schedules ): array {
-		$hours    = $this->get_cache_time();
-		$key      = 'matchday_blocks_every_' . $hours . 'h';
+		$hours             = $this->get_cache_time();
+		$key               = 'matchday_blocks_every_' . $hours . 'h';
 		$schedules[ $key ] = array(
 			'interval' => $hours * HOUR_IN_SECONDS,
 			/* translators: %d: number of hours */

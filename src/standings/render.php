@@ -17,12 +17,12 @@ if ( ! defined( 'ABSPATH' ) ) {
 }
 
 ( function ( $attributes, $content, $block ) {
-	$group = isset( $attributes['group'] ) ? $attributes['group'] : '';
+	$group                = isset( $attributes['group'] ) ? $attributes['group'] : '';
 	$show_final_standings = isset( $attributes['showFinalStandings'] ) ? $attributes['showFinalStandings'] : true;
 
 	// Get tournament data.
 	$tournament_data_handler = \Matchday_Blocks\API\Tournament_Data::get_instance();
-	$tournament_data          = $tournament_data_handler->get_tournament_data();
+	$tournament_data         = $tournament_data_handler->get_tournament_data();
 
 	// Get manager instance for helper methods.
 	$manager = \Matchday_Blocks\Blocks\Blocks_Manager::get_instance();
@@ -177,9 +177,9 @@ if ( ! defined( 'ABSPATH' ) ) {
 					continue;
 				}
 
-				$team      = $teams[ $team_id ];
-				$team_name = ! empty( $team['name'] ) ? $team['name'] : '–';
-				$team_logo = isset( $team['logo']['lx95w'] ) ? $team['logo']['lx95w'] : '';
+				$team         = $teams[ $team_id ];
+				$team_name    = ! empty( $team['name'] ) ? $team['name'] : '–';
+				$team_logo    = isset( $team['logo']['lx95w'] ) ? $team['logo']['lx95w'] : '';
 				$rank_display = $manager->get_ordinal_suffix( $rank );
 
 				echo '<tr>';

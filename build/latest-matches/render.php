@@ -20,7 +20,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 	$limit = isset( $attributes['limit'] ) ? intval( $attributes['limit'] ) : 4;
 
 	$tournament_data_handler = \Matchday_Blocks\API\Tournament_Data::get_instance();
-	$tournament_data          = $tournament_data_handler->get_tournament_data();
+	$tournament_data         = $tournament_data_handler->get_tournament_data();
 
 	// Get manager instance for helper methods.
 	$manager = \Matchday_Blocks\Blocks\Blocks_Manager::get_instance();
@@ -41,18 +41,21 @@ if ( ! defined( 'ABSPATH' ) ) {
 
 	$finished_matches = array();
 	foreach ( $tournament_data['groupMatches'] as $match ) {
-		$score1 = isset( $match['score1'] ) ? $match['score1'] : '';
-		$score2 = isset( $match['score2'] ) ? $match['score2'] : '';
-		$has_result = ! empty( $score1 ) || ! empty( $score2 ) || $score1 === '0' || $score2 === '0';
+		$score1     = isset( $match['score1'] ) ? $match['score1'] : '';
+		$score2     = isset( $match['score2'] ) ? $match['score2'] : '';
+		$has_result = ! empty( $score1 ) || ! empty( $score2 ) || '0' === $score1 || '0' === $score2;
 
 		if ( $has_result ) {
 			$finished_matches[] = $match;
 		}
 	}
 
-	usort( $finished_matches, function ( $a, $b ) {
-		return strcmp( $b['dateAndTime'], $a['dateAndTime'] );
-	} );
+	usort(
+		$finished_matches,
+		function ( $a, $b ) {
+			return strcmp( $b['dateAndTime'], $a['dateAndTime'] );
+		}
+	);
 
 	$finished_matches = array_slice( $finished_matches, 0, $limit );
 

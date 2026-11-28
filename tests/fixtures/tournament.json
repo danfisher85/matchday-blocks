@@ -1,0 +1,41 @@
+{
+  "id": "100001",
+  "slug": "testcup001",
+  "name": "Test Cup",
+  "hideRanks": "none",
+  "participants": {
+    "11": { "id": 11, "name": "Alpha FC", "displayId": "1", "logo": { "lx32": "https://img.example/lx32/alpha.png", "lx95w": "https://img.example/lx95w/alpha.png", "lx160": "https://img.example/lx160/alpha.png" } },
+    "12": { "id": 12, "name": "Beta United", "displayId": "2", "logo": { "lx95w": "https://img.example/lx95w/beta.png", "lx160": "https://img.example/lx160/beta.png" } },
+    "13": { "id": 13, "name": "Gamma SC", "displayId": "3" },
+    "14": { "id": 14, "name": "", "displayId": "4" }
+  },
+  "groups": [
+    { "displayId": "A", "name": "", "logo": { "lx32": "https://img.example/lx32/group-a.png", "lx95": "https://img.example/lx95/group-a.png" } },
+    { "displayId": "B" }
+  ],
+  "groupMatches": [
+    { "gameId": "1", "displayId": "1", "groupId": 0, "dateAndTime": "2026-06-06 10:00:00", "homeParticipant": 11, "awayParticipant": 12, "score1": "2", "score2": "0" },
+    { "gameId": "2", "displayId": "2", "groupId": 1, "dateAndTime": "2026-06-06 10:20:00", "homeParticipant": 13, "awayParticipant": 14, "score1": "0", "score2": "0" },
+    { "gameId": "3", "displayId": "3", "groupId": 0, "dateAndTime": "2026-06-07 09:00:00", "homeParticipant": 12, "awayParticipant": 11 },
+    { "gameId": "4", "displayId": "4", "groupId": 1, "dateAndTime": "2026-06-07 09:20:00", "homeParticipant": 14, "awayParticipant": 13 }
+  ],
+  "finalMatches": [
+    { "gameId": "5", "displayId": "5", "modeMapping": { "type": "knockout", "round": 2, "match": 1 }, "dateAndTime": "2026-06-07 11:00:00", "sourceTeam1": { "type": "group", "group": 0, "rank": 1 }, "sourceTeam2": { "type": "group", "group": 1, "rank": 2 }, "homeParticipant": 11, "awayParticipant": 14, "score1": "1", "score2": "0" },
+    { "gameId": "6", "displayId": "6", "modeMapping": { "type": "knockout", "round": 1, "match": 1 }, "dateAndTime": "2026-06-07 12:00:00", "sourceTeam1": { "type": "knockout", "round": 2, "match": 1, "rank": 1 }, "sourceTeam2": { "type": "knockout", "round": 2, "match": 2, "rank": 1 }, "homeParticipant": 11 }
+  ],
+  "groupRankTables": [
+    [
+      { "participant": 11, "rank": 1, "gameCount": 1, "ownGoalCount": 2, "opponentGoalCount": 0, "goalDifference": 2, "points": 3 },
+      { "participant": 12, "rank": 2, "gameCount": 1, "ownGoalCount": 0, "opponentGoalCount": 2, "goalDifference": -2, "points": 0 }
+    ],
+    [
+      { "participant": 13, "rank": 1, "gameCount": 1, "ownGoalCount": 0, "opponentGoalCount": 0, "goalDifference": 0, "points": 1 },
+      { "participant": 14 }
+    ]
+  ],
+  "finalRankTable": [
+    { "rank": 1, "participant": 11 },
+    { "rank": 2, "participant": 14 },
+    { "rank": 3 }
+  ]
+}

@@ -21,7 +21,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 
 	// Get tournament data.
 	$tournament_data_handler = \Matchday_Blocks\API\Tournament_Data::get_instance();
-	$tournament_data          = $tournament_data_handler->get_tournament_data();
+	$tournament_data         = $tournament_data_handler->get_tournament_data();
 
 	// Get manager instance for helper methods.
 	$manager = \Matchday_Blocks\Blocks\Blocks_Manager::get_instance();
@@ -49,7 +49,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 	$group_matches_by_date = array();
 	if ( ! empty( $tournament_data['groupMatches'] ) ) {
 		foreach ( $tournament_data['groupMatches'] as $match ) {
-			$date_time = $match['dateAndTime'];
+			$date_time  = $match['dateAndTime'];
 			$match_date = substr( $date_time, 0, 10 );
 
 			if ( ! empty( $date ) && $match_date !== $date ) {
@@ -60,7 +60,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 				$group_matches_by_date[ $match_date ] = array();
 			}
 
-			$match['_stage'] = 'group';
+			$match['_stage']                        = 'group';
 			$group_matches_by_date[ $match_date ][] = $match;
 		}
 	}
@@ -74,7 +74,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 				continue;
 			}
 
-			$date_time = $match['dateAndTime'];
+			$date_time  = $match['dateAndTime'];
 			$match_date = substr( $date_time, 0, 10 );
 
 			if ( ! empty( $date ) && $match_date !== $date ) {
@@ -85,7 +85,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 				$final_matches_by_date[ $match_date ] = array();
 			}
 
-			$match['_stage'] = 'final';
+			$match['_stage']                        = 'final';
 			$final_matches_by_date[ $match_date ][] = $match;
 		}
 	}

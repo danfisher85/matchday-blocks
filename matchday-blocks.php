@@ -13,14 +13,14 @@
  */
 
 // Prevent direct access
-if (!defined('ABSPATH')) {
+if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 
 // Define plugin constants
-define('MATCHDAY_BLOCKS_VERSION', '1.1.4');
-define('MATCHDAY_BLOCKS_PLUGIN_DIR', plugin_dir_path(__FILE__));
-define('MATCHDAY_BLOCKS_PLUGIN_URL', plugin_dir_url(__FILE__));
+define( 'MATCHDAY_BLOCKS_VERSION', '1.1.4' );
+define( 'MATCHDAY_BLOCKS_PLUGIN_DIR', plugin_dir_path( __FILE__ ) );
+define( 'MATCHDAY_BLOCKS_PLUGIN_URL', plugin_dir_url( __FILE__ ) );
 
 /**
  * Load plugin files
@@ -32,9 +32,12 @@ require_once MATCHDAY_BLOCKS_PLUGIN_DIR . 'includes/blocks/class-blocks-manager.
 /**
  * Deactivation: unschedule background cron job.
  */
-register_deactivation_hook( __FILE__, function () {
-	\Matchday_Blocks\API\Tournament_Data::get_instance()->unschedule_cron();
-} );
+register_deactivation_hook(
+	__FILE__,
+	function () {
+		\Matchday_Blocks\API\Tournament_Data::get_instance()->unschedule_cron();
+	}
+);
 
 /**
  * Initialize plugin
@@ -51,4 +54,4 @@ function matchday_blocks_init() {
 	// Initialize blocks
 	\Matchday_Blocks\Blocks\Blocks_Manager::get_instance();
 }
-add_action('plugins_loaded', 'matchday_blocks_init');
+add_action( 'plugins_loaded', 'matchday_blocks_init' );

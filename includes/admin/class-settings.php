@@ -155,9 +155,9 @@ class Settings {
 				'ajaxUrl' => admin_url( 'admin-ajax.php' ),
 				'nonce'   => wp_create_nonce( 'matchday_blocks_clear_cache' ),
 				'i18n'    => array(
-					'clearing'    => __( 'Clearing cache...', 'matchday-blocks' ),
-					'cleared'     => __( 'Cache cleared successfully!', 'matchday-blocks' ),
-					'error'       => __( 'Error clearing cache. Please try again.', 'matchday-blocks' ),
+					'clearing'     => __( 'Clearing cache...', 'matchday-blocks' ),
+					'cleared'      => __( 'Cache cleared successfully!', 'matchday-blocks' ),
+					'error'        => __( 'Error clearing cache. Please try again.', 'matchday-blocks' ),
 					'confirmClear' => __( 'Are you sure you want to clear the cache?', 'matchday-blocks' ),
 				),
 			)
