@@ -140,7 +140,9 @@ abstract class TestCase extends PHPUnitTestCase {
 	protected function reset_singletons(): void {
 		foreach ( array( Settings::class, Tournament_Data::class, Blocks_Manager::class ) as $class ) {
 			$property = new ReflectionProperty( $class, 'instance' );
-			$property->setAccessible( true );
+			if ( PHP_VERSION_ID < 80100 ) { // No-op since PHP 8.1, deprecated in PHP 8.5.
+				$property->setAccessible( true );
+			}
 			$property->setValue( null, null );
 		}
 	}
@@ -164,7 +166,9 @@ abstract class TestCase extends PHPUnitTestCase {
 	 */
 	protected function render( string $block, array $attributes, $data ): string {
 		$property = new ReflectionProperty( Tournament_Data::class, 'request_data' );
-		$property->setAccessible( true );
+		if ( PHP_VERSION_ID < 80100 ) { // No-op since PHP 8.1, deprecated in PHP 8.5.
+			$property->setAccessible( true );
+		}
 		$property->setValue( Tournament_Data::get_instance(), $data );
 
 		$file = dirname( __DIR__, 2 ) . '/src/' . $block . '/render.php';

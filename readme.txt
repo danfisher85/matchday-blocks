@@ -2,7 +2,7 @@
 Contributors:       meinturnierplan, ramzesimus
 Tags:               gutenberg, blocks, tournament, football, sports
 Requires at least:  6.6
-Tested up to:       7.1
+Tested up to:       7.2
 Requires PHP:       7.4
 Stable tag:         1.1.4
 License:            GPLv2 or later

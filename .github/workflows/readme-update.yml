@@ -1,0 +1,64 @@
+name: Update readme on WordPress.org
+
+# Pushes readme.txt changes on main (for example "Tested up to") to the
+# WordPress.org SVN repository, both to trunk and to the released version's
+# tag, without releasing a new version.
+#
+# - It only runs when the readme's Stable tag is already released on
+#   WordPress.org. When a new release is merged into main, the tag deploy
+#   (deploy.yml) publishes the readme together with the code instead.
+# - The action refuses to deploy ("Other files have been modified") if any
+#   shipped file other than readme.txt differs from SVN trunk. Code changes
+#   have to go out as a release.
+#
+# Required repository secrets: SVN_USERNAME and SVN_PASSWORD (as for deploy.yml).
+
+on:
+  push:
+    branches: [main]
+    paths: ['readme.txt']
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+# Never commit to WordPress.org SVN from two runs at the same time.
+concurrency:
+  group: wordpress-org-svn
+  cancel-in-progress: false
+
+jobs:
+  readme:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: Check that the Stable tag is already released
+        id: release
+        run: |
+          set -euo pipefail
+          STABLE=$(sed -n 's/^Stable tag: *//p' readme.txt | tr -d '\r[:space:]')
+          HEADER=$(sed -n 's/^ \* Version: *//p' matchday-blocks.php | tr -d '\r[:space:]')
+          if [ -z "$STABLE" ] || [ "$STABLE" != "$HEADER" ]; then
+            echo "::error::readme.txt Stable tag ($STABLE) does not match the plugin version ($HEADER)"
+            exit 1
+          fi
+          STATUS=$(curl -s -o /dev/null -w '%{http_code}' "https://plugins.svn.wordpress.org/matchday-blocks/tags/$STABLE/")
+          if [ "$STATUS" = "200" ]; then
+            echo "Version $STABLE is released on WordPress.org; updating its readme."
+            echo "released=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "::notice::Version $STABLE is not on WordPress.org yet (HTTP $STATUS), so nothing is pushed. Push the $STABLE tag to release it; the deploy workflow publishes the readme with it."
+            echo "released=false" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Push readme.txt to WordPress.org
+        if: steps.release.outputs.released == 'true'
+        uses: 10up/action-wordpress-plugin-asset-update@stable
+        env:
+          SVN_USERNAME: ${{ secrets.SVN_USERNAME }}
+          SVN_PASSWORD: ${{ secrets.SVN_PASSWORD }}
+          SLUG: matchday-blocks
+          # There is no .wordpress-org/ folder in this repository. Without this,
+          # the action would try to sync banners and screenshots from it.
+          SKIP_ASSETS: 'true'

@@ -22,6 +22,12 @@ on:
 permissions:
   contents: read
 
+# Never commit to WordPress.org SVN from two runs at the same time
+# (shared with readme-update.yml).
+concurrency:
+  group: wordpress-org-svn
+  cancel-in-progress: false
+
 jobs:
   deploy:
     runs-on: ubuntu-latest

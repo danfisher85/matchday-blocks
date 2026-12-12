@@ -275,7 +275,9 @@ class TournamentDataTest extends TestCase {
 	 */
 	public function test_image_type_is_detected_from_content( string $bytes, string $expected ): void {
 		$method = new ReflectionMethod( Tournament_Data::class, 'get_image_extension' );
-		$method->setAccessible( true );
+		if ( PHP_VERSION_ID < 80100 ) { // No-op since PHP 8.1, deprecated in PHP 8.5.
+			$method->setAccessible( true );
+		}
 
 		$this->assertSame( $expected, $method->invoke( Tournament_Data::get_instance(), $bytes ) );
 	}
